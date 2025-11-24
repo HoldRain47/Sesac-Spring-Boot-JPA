@@ -1,27 +1,72 @@
 package com.example.board.controller;
 
+import com.example.board.dto.PostDto;
+import com.example.board.entity.Post;
 import com.example.board.repository.PostRepository;
+import com.example.board.service.PostService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.*;
 
 @Controller
 @RequestMapping("/posts")
 @RequiredArgsConstructor
 public class PostController {
-    private final PostRepository postRepository;
+  private final PostService postService;
+//    private final PostRepository postRepository;
 
 //    public PostController(PostRepository postRepository) {
 //        this.postRepository = postRepository;
 //    }
 
-    @GetMapping
-    public String list(Model model) {
-        model.addAttribute("posts", postRepository.findAll());
-        return "posts/list";
-    }
+  @GetMapping
+  public String list(Model model) {
+    model.addAttribute("posts", postService.getAllPosts());
+    return "posts/list";
+  }
+
+  @GetMapping("/{id}")
+  public String detail(@PathVariable Long id, Model model) {
+    Post post = postService.getPostById(id);
+    model.addAttribute("post", post);
+    return "posts/detail";
+  }
+
+  @GetMapping("/new")
+  public String newPost(Model model) {
+    model.addAttribute("post", new PostDto());
+    return "posts/form";
+  }
+
+  @PostMapping
+  public String create(@ModelAttribute Post post) {
+    // Post post = new Post("hi", "hello");
+    postService.createPost(post);
+    return "redirect:/posts";
+  }
+
+  @GetMapping("/{id}/edit")
+  public String edit(@PathVariable Long id, Model model) {
+    Post post = postService.getPostById(id);
+    model.addAttribute("post", post);
+    return "posts/form";
+  }
+
+  @PostMapping("/{id}")
+  public String update(
+      @PathVariable Long id,
+      @ModelAttribute Post post) {
+    postService.updatePost(id, post);
+    return "redirect:/posts/" + id;
+  }
+
+  @PostMapping("/{id}/delete")
+  public String delete(@PathVariable Long id) {
+    postService.deletePost(id);
+    return "redirect:/posts";
+  }
+
 
 
 
