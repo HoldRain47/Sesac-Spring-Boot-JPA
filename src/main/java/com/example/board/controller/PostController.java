@@ -9,6 +9,8 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @Controller
 @RequestMapping("/posts")
 @RequiredArgsConstructor
@@ -67,7 +69,29 @@ public class PostController {
     return "redirect:/posts";
   }
 
+  @GetMapping("/test/cache")
+  public String testCache() {
+    postService.testFirstLevelCache();
+    return "redirect:/posts";
+  }
 
+  @GetMapping("/test/write-behind")
+  public String testWriteBehind() {
+    postService.testWriteBehind();
+    return "redirect:/posts";
+  }
 
+  @GetMapping("/test/dirty-checking")
+  public String testDirtyChecking() {
+    postService.testDirtyChecking();
+    return "redirect:/posts";
+  }
+
+  @GetMapping("/search")
+  public String search(@RequestParam String keyword, Model model) {
+    List<Post> posts = postService.searchPosts(keyword);
+    model.addAttribute("posts", posts);
+    return "posts/list";
+  }
 
 }
